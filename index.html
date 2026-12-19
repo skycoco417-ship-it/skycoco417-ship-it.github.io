@@ -25,7 +25,7 @@
 <section id="player" aria-label="동영상 재생"><div class="playerPane"><button id="closeFull" class="closefull" aria-label="전체화면 닫기">닫기</button><div id="frame"></div></div><aside class="rightPanel"><div class="playerActions"><button id="videoPrev" class="skip" aria-label="이전 영상" title="이전 영상"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14M19 6 8 12l11 6z"/></svg></button><button id="back" class="actionText">목록</button><button id="full" class="actionText">전체화면</button><button id="videoNext" class="skip" aria-label="다음 영상" title="다음 영상"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v14M5 6l11 6-11 6z"/></svg></button></div><h2 id="queueLabel" class="queueLabel">다음 영상</h2><div id="queueCards" class="queueCards"></div></aside></section>
 <script>
 // Google Cloud에서 이 키를 HTTP 리퍼러(내 페이지 주소만)와 YouTube Data API v3로 제한해 사용하세요.
-const API_KEY = "";
+const API_KEY = "AIzaSyDz1sILSPFomVNvTzaNXGTOUerhwCxeBBk";
 (()=>{'use strict';
 const $=s=>document.querySelector(s),storage='nyantube_recent',themeKey='nyantube_theme';let videos=[],popularVideos=[],queue=[],queueIndex=-1,page=0,mode='popular',currentOrigin='popular',busy=false;
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
