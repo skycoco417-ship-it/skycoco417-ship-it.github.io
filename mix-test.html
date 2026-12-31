@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin"><title>냥뮤직 · 믹스 테스트</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#09131e;color:#eff6ff;font:16px/1.5 system-ui,"Malgun Gothic",sans-serif}main{max-width:1160px;margin:auto;padding:22px}header,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{margin-bottom:16px}h1,h2,p{margin:0}h1{font-size:23px;letter-spacing:-1px}h2{font-size:17px}small,.muted{color:#a8bfd1;font-size:14px}.tag{color:#83ddd1;font:bold 12px monospace;letter-spacing:1px}.push{margin-left:auto}section,details{background:#112233;border:1px solid #263c50;border-radius:16px;padding:16px}button,input,select{color:inherit;background:#20384f;border:1px solid #38536b;border-radius:10px;padding:10px 14px;font:inherit;min-height:44px}button{cursor:pointer;font-weight:650}button:hover:enabled{background:#31516d}button:disabled{opacity:.44;cursor:default}button.primary{background:#90e6d9;color:#072c32;border:0}button.primary:hover{background:#b8f6ed}input{background:#091724;min-width:0;flex:1 1 260px}input:focus,button:focus-visible,select:focus{outline:2px solid #88dafa}form{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}#grid{display:grid;grid-template-columns:1.12fr 1fr;gap:14px;margin:14px 0}#frame{aspect-ratio:16/9;min-height:200px;background:#060e18;border-radius:10px;overflow:hidden;display:grid;place-items:center;position:relative}iframe{width:100%;height:100%;position:absolute;border:0;inset:0}#controls{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px;margin-top:12px}#summary{font-size:19px;font-weight:bold;color:#90e6d9;margin:10px 0 4px}#stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}#stats div{padding:10px;background:#0b1927;border-radius:10px}b{display:block;font-size:18px}#meta,#log,#hint,#summary{overflow-wrap:anywhere}#log{height:125px;overflow:auto;font:13px/1.75 monospace;color:#bed3e7;white-space:pre-wrap}#queue{display:grid;grid-template-columns:repeat(auto-fit,minmax(176px,1fr));gap:6px;max-height:190px;overflow:auto;margin-top:8px}#queue button{font:14px monospace}#queue .active{color:#90e6d9;border-color:#90e6d9}details{margin:12px 0}summary{cursor:pointer;font-weight:bold}#words{font-size:18px;color:#a5e8ff;text-align:center;padding:10px 0}#lyrics{margin-top:12px}#lyrics input{flex-basis:130px}#tips{margin:8px 0;color:#c4d8e8}#icon{color:#90e6d9}#note{color:#b8ccdf}#frame span{padding:20px;text-align:center}select{max-width:100%}@media(max-width:810px){#grid{grid-template-columns:1fr}main{padding:12px}section{padding:12px}form button{flex:1}}@media(max-height:540px){main{padding:8px 14px}header{margin-bottom:5px}section{padding:10px}form{margin:6px 0}#frame{aspect-ratio:auto;height:210px}#grid{margin:8px 0}#log{height:75px}}
+</style>
+<main>
+<header><svg id="icon" viewBox="0 0 44 40" width="40" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M5 24V5l10 6Q22 8 29 11L39 5v19c0 17-34 17-34 0Z"/><path d="M13 20v5m6-9v13m6-11v9m6-7v5"/></svg><h1>냥뮤직 · 믹스 테스트</h1><span class="tag push">MIX LAB / 01</span></header>
+<section>
+<div class="row"><label for="url"><strong>유튜브 재생목록 주소</strong></label><button id="sample" class="push">크러쉬 믹스</button><button id="normal">일반 목록 비교</button></div>
+<form id="test"><input id="url" autocomplete="off" spellcheck="false" placeholder="list= 항목이 있는 YouTube 주소"><select id="mode" aria-label="불러오기 방식"><option value="both">첫 영상 + 목록</option><option value="list">목록만</option></select><button class="primary">목록 확인</button></form>
+<p id="hint" class="muted"></p><p id="note" class="muted">목록 확인을 누르면 YouTube에 연결됩니다. 개인 추천과 분리하려면 로그아웃한 시크릿 창을 사용하세요.</p>
+</section>
+<div id="grid"><section>
+<div id="frame"></div>
+<div id="controls"><button id="prev" disabled>이전 곡</button><button id="play" disabled>재생</button><button id="next" disabled>다음 곡</button></div>
+<p id="meta" style="margin-top:12px">선택된 영상 없음</p><p id="clock" class="muted">00:00 / 00:00</p>
+</section>
+<section><div class="row"><h2>연결 진단</h2><button class="push" id="stop">연결 종료</button></div>
+<p id="summary" role="status">연결 전</p><p id="why" class="muted">목록을 불러온 뒤 재생을 누르세요.</p>
+<div id="stats"><div><small>현재 / 전체</small><b id="count">—</b></div><div><small>수동 전환</small><b id="manual">미확인</b></div><div><small>자동 전환</small><b id="auto">미확인</b></div></div>
+<div class="row"><h2>검사 기록</h2><button id="copy" class="push">결과 복사</button></div><div id="log" tabindex="0"></div>
+</section></div>
+<section><h2>플레이어가 반환한 영상 ID</h2><div id="queue"></div><p class="muted" id="empty">목록이 확인되면 번호를 눌러 이동할 수 있어요.</p></section>
+<details><summary>선택 검사 · 현재 곡 가사</summary>
+<p id="tips">곡명과 가수를 확인한 뒤 검색하세요. 검색할 때만 두 항목을 LRCLIB에 보냅니다. 곡이 바뀌면 가사를 지웁니다.</p>
+<form id="lyrics"><input id="song" required placeholder="곡명" aria-label="곡명"><input id="artist" required placeholder="가수" aria-label="가수"><button id="find" disabled>싱크 가사 검색</button></form>
+<p id="words"></p></details>
+<details><summary>검사 방법과 결과 해석</summary><p id="tips2">① 크러쉬 믹스에서 목록 확인을 누르고 재생하세요. 첫 곡만 나오면 ‘목록만’으로 다시 검사하세요.<br>② 다음 곡을 눌러 실제 영상 ID가 바뀌는지 확인하세요. 자동 전환은 영상 끝 5초 안에 재생한 뒤 다른 조작 없이 새 곡 재생이 시작될 때 확인합니다.<br>③ 두 방식이 모두 실패하면 ‘일반 목록 비교’로 같은 환경을 검사하세요. 한 목록의 실패만으로 모든 믹스가 차단됐다고 판단할 수 없습니다.<br>④ 목록 순서는 계정과 세션에 따라 달라질 수 있습니다. 이 페이지에서는 로그인, 별도 기록 저장, 자동 재시도를 하지 않습니다.</p></details>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),example='https://www.youtube.com/watch?v=Z4qVfCi_lUI&list=RDEMUjBjLjGu3RHDZxkvD-0A3A&start_radio=1',standard='https://www.youtube.com/playlist?list=PLC77007E23FF423C6';
+const valid=v=>/^[\w-]{11}$/.test(v||'');
+function parseURL(str){
+ const u=new URL(str.trim());
+ if(u.protocol!=='https:'||!['youtube.com','www.youtube.com','m.youtube.com','music.youtube.com','youtu.be'].includes(u.hostname)||u.username||u.password||u.port)throw Error();
+ const list=u.searchParams.get('list'),seed=u.hostname==='youtu.be'?u.pathname.slice(1):u.searchParams.get('v');
+ if(!/^[A-Za-z0-9_-]{4,100}$/.test(list||'')||(seed&&!valid(seed)))throw Error();
+ return {list,seed,radio:u.searchParams.get('start_radio')==='1'}
+}
+let generation=0,p=null,timer,deadline,api,ready=false,ids=[],current='',idx=-1,request,lines=[],lastLine=-2,manual=null,nearEnd=0,active='',events=[],failed=false,playing=false;
+function hint(){try{let {list,seed}=parseURL($('url').value);$('hint').textContent=(list.startsWith('RD')?'믹스':'재생목록')+' · '+list+' · '+(seed&&$('mode').value==='both'?'첫 영상 '+seed:'목록만 사용')}catch{$('hint').textContent='list 값이 있는 YouTube HTTPS 주소를 넣어 주세요.'}}
+function status(a,b){$('summary').textContent=a;$('why').textContent=b}
+function log(s){events.unshift(new Date().toLocaleTimeString('ko-KR')+'  '+s);events.length=Math.min(40,events.length);$('log').textContent=events.join('\n');$('log').scrollTop=0}
+function clearSong(){request?.abort();request=null;lines=[];lastLine=-2;$('words').textContent='';$('song').value=$('artist').value='';$('find').disabled=true}
+function placeholder(){let el=document.createElement('span');el.className='muted';el.textContent='YouTube 연결 대기 중';$('frame').replaceChildren(el)}
+function reset(){
+ generation++;clearInterval(timer);clearTimeout(deadline);ready=playing=failed=false;try{p?.destroy()}catch{}p=null;placeholder();clearSong();ids=[];idx=-1;current='';manual=null;nearEnd=0;
+ for(const id of ['play','prev','next'])$(id).disabled=true;
+ $('play').textContent='재생';$('queue').replaceChildren();$('empty').hidden=false;$('clock').textContent='00:00 / 00:00';$('meta').textContent='선택된 영상 없음'
+}
+function choose(url){reset();$('url').value=url;$('mode').value='both';hint();events=[];active='';$('log').textContent='';$('manual').textContent=$('auto').textContent='미확인';$('count').textContent='—';status('연결 전','목록 확인을 누르면 불러옵니다.')}
+$('sample').onclick=()=>choose(example);$('normal').onclick=()=>choose(standard);$('url').oninput=hint;$('mode').onchange=hint;
+$('stop').onclick=()=>{reset();log('연결 종료');status('연결 종료','마지막 검사 기록을 남겨 두었습니다.')};
+function loadAPI(){
+ if(window.YT?.Player)return Promise.resolve();
+ if(api)return api;
+ api=new Promise((resolve,reject)=>{
+ const script=document.createElement('script'),bad=()=>{clearTimeout(t);script.remove();api=null;reject(Error('YouTube API 연결 실패'))},t=setTimeout(bad,14000);
+ window.onYouTubeIframeAPIReady=()=>{clearTimeout(t);resolve()};script.onerror=bad;script.src='https://www.youtube.com/iframe_api';document.head.append(script)
+ });return api
+}
+function clock(t){return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')}
+function render(){
+ const frag=document.createDocumentFragment();
+ ids.forEach((id,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'  '+id;b.className=i===idx?'active':'';b.onclick=()=>move(i);frag.append(b)});
+ $('queue').replaceChildren(frag);$('empty').hidden=!!ids.length
+}
+function poll(){
+ if(!ready||failed)return;
+ const list=p.getPlaylist()||[],i=p.getPlaylistIndex(),v=p.getVideoData?.()||{},url=p.getVideoUrl?.()||'',id=v.video_id||new URL(url,location.href).searchParams.get('v'),d=p.getDuration()||0,t=p.getCurrentTime()||0,state=p.getPlayerState(),now=Date.now();
+ const changed=list.length!==ids.length||list.some((x,j)=>x!==ids[j]);
+ if(changed){ids=list.slice();log('목록 '+ids.length+'개')}
+ if(changed||i!==idx){idx=i;render()}
+ $('count').textContent=(idx>=0&&ids.length?idx+1:'—')+' / '+ids.length;
+ $('prev').disabled=idx<=0;$('next').disabled=idx<0||idx+1>=ids.length;
+ $('play').textContent=state===1?'일시정지':'재생';
+ if(valid(id)&&id!==current){
+  clearSong();current=id;log('영상 '+id);
+ }
+ if(valid(id)&&state===1){
+  if(!playing&&manual?.target===id)manual=null; if(playing&&playing!==id&&ids.length>1&&ids.includes(playing)&&ids.includes(id)){
+   if(manual&&manual.target===id&&now-manual.time<20000){$('manual').textContent='확인';log('버튼으로 곡 전환 확인')}
+   else if(nearEnd&&now-nearEnd<20000){$('auto').textContent='전환 감지';log('곡 끝에서 다음 영상 재생 감지')}
+   else log('다른 영상 재생 · 경로 미확인');
+   manual=null;nearEnd=0
+  }
+  playing=id;nearEnd=d>5&&d-t<=5?now:0
+ }
+ if(manual&&now-manual.time>20000){log('수동 전환 확인 시간 초과');manual=null}
+ $('meta').textContent=[v.title,v.author,current].filter(Boolean).join(' · ')||'영상 정보 대기 중';
+ $('clock').textContent=clock(t)+' / '+clock(d);$('find').disabled=!current||!!request;
+ if(lines.length){let n=-1;while(n+1<lines.length&&lines[n+1].time<=t)n++;if(n!==lastLine){lastLine=n;$('words').textContent=lines[n]?.text||'♪'}}
+ if(ids.length>1)status('목록 '+ids.length+'개 확인',state===1?'재생 중 · 다음 곡 전환을 확인하세요.':'재생 후 다음 곡 버튼을 확인하세요.');
+ else status(state===1?'영상 재생 중 · 목록 미확인':'목록 미확인','재생 후에도 목록이 비어 있으면 다른 방식으로 비교하세요.')
+}
+function move(i){if(!ready||!ids[i]||idx===i)return;manual={target:ids[i],time:Date.now()};nearEnd=0;log((i+1)+'번 이동 요청');p.playVideoAt(i)}
+$('prev').onclick=()=>move(idx-1);$('next').onclick=()=>move(idx+1);
+$('play').onclick=()=>{if(ready)p.getPlayerState()===1?p.pauseVideo():p.playVideo()};
+$('test').onsubmit=async e=>{
+ e.preventDefault();let cfg;
+ try{cfg=parseURL($('url').value)}catch{hint();return}
+ if(!/^https?:$/.test(location.protocol)){status('웹 주소에서 열어 주세요','파일을 직접 열면 YouTube가 출처를 확인할 수 없습니다. GitHub Pages에서 실행하세요.');return}
+ reset();let g=generation;events=[];$('count').textContent='—';$('manual').textContent=$('auto').textContent='미확인';
+ const seed=$('mode').value==='both'&&cfg.seed;
+ active=cfg.list+' · '+(seed?'영상 + 목록':'목록만');log(active);status('연결 중','요청한 목록을 확인하고 있어요.');
+ try{
+ await loadAPI();if(g!==generation)return;
+ const u=new URL('https://www.youtube-nocookie.com/embed/'+(seed||'videoseries'));
+ u.search=new URLSearchParams({enablejsapi:1,origin:location.origin,playsinline:1,autoplay:0,listType:'playlist',list:cfg.list,...(cfg.radio&&seed?{start_radio:1}:{})});
+ const f=document.createElement('iframe');f.title='YouTube 믹스 플레이어';f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';f.referrerPolicy='strict-origin-when-cross-origin';f.src=u;$('frame').replaceChildren(f);
+ deadline=setTimeout(()=>{if(g===generation&&!ready&&!failed){log('응답 지연');status('응답 지연','인터넷 연결 또는 임베드 제한을 확인하세요.')}},15000);
+ p=new YT.Player(f,{events:{
+ onReady:e=>{if(g!==generation||failed)return;p=e.target;ready=true;clearTimeout(deadline);$('play').disabled=false;log('플레이어 준비');poll();timer=setInterval(poll,1000)},
+ onStateChange:e=>{if(g===generation&&ready){if(e.data===0&&playing)nearEnd=Date.now();poll()}},
+ onError:e=>{if(g!==generation)return;failed=true;clearInterval(timer);clearTimeout(deadline);const reason=({2:'주소 또는 매개변수 확인',5:'HTML5 재생 오류',100:'영상 삭제 또는 비공개',101:'외부 재생 제한',150:'외부 재생 제한',153:'웹페이지 출처 확인 실패'})[e.data]||'재생 불가';log('오류 '+e.data+' '+reason);status('오류 '+e.data,reason+' · 다른 방식이나 일반 목록으로 비교하세요.');for(const k of ['prev','next','play'])$(k).disabled=true}
+ }})
+ }catch(err){if(g===generation){log('연결 실패');status('연결 실패','네트워크 또는 콘텐츠 차단 설정을 확인하세요.')}}
+};
+$('copy').onclick=async()=>{const report=[active,$('summary').textContent,'현재 / 전체 '+$('count').textContent,'수동 '+$('manual').textContent+' · 자동 '+$('auto').textContent,...events].join('\n');try{await navigator.clipboard.writeText(report);$('copy').textContent='복사 완료';setTimeout(()=>$('copy').textContent='결과 복사',1800)}catch{$('log').textContent=report}};
+$('lyrics').onsubmit=async e=>{
+ e.preventDefault();if(!current||request)return;
+ const title=$('song').value.trim(),artist=$('artist').value.trim(),dur=p.getDuration();
+ if(!title||!artist||!dur){$('words').textContent='재생 후 곡명과 가수를 입력하세요.';return}
+ const c=request=new AbortController(),timeout=setTimeout(()=>c.abort(),6500);lines=[];$('find').disabled=true;$('words').textContent='검색 중…';
+ try{
+ const params=new URLSearchParams({track_name:title,artist_name:artist});
+ const r=await fetch('https://lrclib.net/api/search?'+params,{signal:c.signal,referrerPolicy:'no-referrer',headers:{'Lrclib-Client':'NyangMixTest/1.0 ('+location.origin+')'}});
+ if(!r.ok)throw Error();
+ const norm=x=>String(x).toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+ const match=(await r.json()).filter(x=>x.syncedLyrics&&norm(x.trackName)===norm(title)&&norm(x.artistName)===norm(artist)&&Math.abs(dur-x.duration)<=6).sort((a,b)=>Math.abs(a.duration-dur)-Math.abs(b.duration-dur))[0];
+ if(c!==request)return;
+ lines=Array.from((match?.syncedLyrics||'').matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]([^\n]*)/g),m=>({time:60*Number(m[1])+Number(m[2]),text:m[3].trim()}));
+ lastLine=-2;$('words').textContent=lines.length?'싱크 가사 '+lines.length+'줄':'제목·가수·길이가 일치하는 싱크 가사 없음';log($('words').textContent)
+ }catch{if(request===c)$('words').textContent='가사 요청 실패'}finally{clearTimeout(timeout);if(c===request){request=null;$('find').disabled=false}}
+};
+choose(example)
+</script></html>
+
