@@ -1,0 +1,43 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>냥튜브 · 전체화면 검사</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#091421;color:#f5faff;font:600 clamp(15px,1.47vw,34px)/1.35 system-ui,sans-serif;height:100vh;height:100dvh;display:flex;flex-direction:column;border:3px solid #68d9fc;padding:1vh 1vw;gap:1.6vh}html:fullscreen body{border-color:#64efba}header,footer,.line{display:flex;align-items:center;gap:1vw}header strong{color:#91ddff;font-size:1.18em}button{background:#20374f;color:white;border:none;border-radius:10px;font:inherit;padding:0 1.35vw;min-height:max(44px,9vh);cursor:pointer}#page{background:#9ce2ff;color:#082034;margin-left:auto}main{display:grid;grid-template-columns:54% 1fr;gap:1.5vw;flex:1;min-height:0}#player{background:black;position:relative;min-height:0;border-radius:12px;overflow:hidden}iframe{border:0;width:100%;height:100%;display:block}.big #player,#player:fullscreen{position:fixed;inset:0;z-index:10;border-radius:0}.big #back,#player:fullscreen #back{display:block}#back{display:none;position:absolute;right:2%;top:3%;background:#152f46ed}aside{min-height:0;display:flex;flex-direction:column;gap:1.4vh}.line{background:#14263b;padding:1.6vh 1vw;border-radius:10px;color:#bacfe2}.line b{color:white;margin-left:auto}.line span{color:#78f7c6}#events{overflow:auto;flex:1;font-size:.88em;color:#b2c7dc;font-variant-numeric:tabular-nums}#events div{padding:.7vh 0;border-bottom:1px solid #ffffff14}#events div:first-child{color:#fff}footer{font-size:.9em;color:#b6c9de}#clear{margin-left:auto}#key{color:#ffd69c}button:focus-visible{outline:3px solid #ffcf87}
+</style>
+<header><strong>냥튜브</strong> 전체화면 검사　<span id="mode"></span><button id="page">웹 전체화면</button></header>
+<main><div id="player"><iframe title="유튜브 영상" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/hGSIYNomE3I?playsinline=1&fs=1&rel=0"></iframe><button id="back">↙ 영상 복귀</button></div>
+<aside><div class="line">기본<b id="base"></b></div><div class="line">현재<b id="now"></b><span id="gain"></span></div><div class="line">웹 전체화면<b id="web">대기 중</b></div><div id="key">전환 기록 · CSS px</div><div id="events" aria-live="polite"></div></aside></main>
+<footer><button id="zoom">V　영상 확대</button><button id="native">영상 전체화면</button><span>키가 안 먹으면 이 문구를 터치한 뒤 다시 입력</span><button id="clear">초기화</button></footer>
+<script>
+const $=id=>document.getElementById(id),root=document.documentElement,player=$('player'),fs=()=>document.fullscreenElement||document.webkitFullscreenElement,big=()=>root.classList.contains('big'),size=()=>[innerWidth,innerHeight],fmt=a=>a.join(' × '),state=()=>[fs()===root?'웹 전체':fs()===player?'영상 전체':fs()?'YouTube 전체':'일반',big()?'V 확대':''].filter(Boolean).join(' + ')
+let base=size(),log=[],timer
+function render(why){
+ let w=size(),diff=w[1]-base[1],delta=(diff>0?'+':'')+diff+' px ('+Math.round(diff/base[1]*100)+'%)'
+ $('base').textContent=fmt(base);$('now').textContent=fmt(w);$('gain').textContent=delta
+ $('mode').textContent=state();$('page').textContent=fs()===root?'웹 전체화면 해제':'웹 전체화면'
+ if(fs()===root&&!big())$('web').textContent=fmt(w)+'  '+delta
+ let line=why+' · '+state()+' · '+fmt(w)
+ if(log[0]!==line)log.unshift(line);log.length=Math.min(log.length,24)
+ $('events').replaceChildren(...log.map(t=>{let e=document.createElement('div');e.textContent=t;return e}))
+ $('events').scrollTop=0
+}
+function settle(label){clearTimeout(timer);timer=setTimeout(()=>render(label),420)}
+async function toggle(el){
+ try{if(fs()===el)await (document.exitFullscreen||document.webkitExitFullscreen).call(document)
+ else await (el.requestFullscreen||el.webkitRequestFullscreen).call(el,{navigationUI:'hide'})
+ settle('전환 후')}catch(e){render('요청 실패 '+e.name)}
+}
+function zoom(){root.classList.toggle('big');(big()?$('back'):$('zoom')).focus({preventScroll:true});render('V')}
+$('page').onclick=()=>toggle(root);$('native').onclick=()=>toggle(player);$('zoom').onclick=zoom
+$('back').onclick=()=>big()?zoom():toggle(player)
+$('clear').onclick=()=>{if(fs())return render('일반 화면에서 초기화');base=size();log=[];$('web').textContent='대기 중';render('기준 재설정')}
+document.querySelector('footer span').onclick=()=>$('zoom').focus()
+document.addEventListener('keydown',e=>{
+ if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return
+ if(e.code==='KeyV'){e.preventDefault();if(fs()===player)toggle(player);else if(!fs()||fs()===root)zoom()}
+ else if(e.key==='Escape'&&big())zoom()
+ else if(e.code==='KeyF'||e.code==='F11'||e.code==='Escape')render(e.code)
+})
+for(let type of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(type,()=>{render('전환');settle('안정')})
+document.addEventListener('fullscreenerror',()=>render('브라우저 거부'))
+window.addEventListener('resize',()=>settle('크기 변경'))
+render('시작')
+</script></html>
